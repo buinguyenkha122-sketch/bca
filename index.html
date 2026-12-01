@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Bể Cá Đôi" />
+  <title>Bể Cá Tình Yêu</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #041c2c;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: #fff;
+      touch-action: none;
+    }
+
+    /* Start / Lobby Screen */
+    #lobby {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: radial-gradient(circle at 50% 18%, #0e567d 0%, #052033 70%, #02101a 100%);
+    }
+
+    .hero-illustration {
+      width: 148px;
+      height: 132px;
+      margin-bottom: 8px;
+      animation: floatY 3s ease-in-out infinite;
+      filter: drop-shadow(0 12px 24px rgba(0, 195, 255, 0.32));
+    }
+
+    @keyframes floatY {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    #lobby h1 {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin-bottom: 6px;
+      text-align: center;
+    }
+
+    #lobby p.sub {
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.75);
+      text-align: center;
+      max-width: 310px;
+      margin-bottom: 22px;
+      line-height: 1.45;
+    }
+
+    .room-box {
+      width: 100%;
+      max-width: 330px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 16px;
+      padding: 13px 16px;
+      margin-bottom: 16px;
+      backdrop-filter: blur(10px);
+    }
+
+    .room-box label {
+      display: block;
+      font-size: 11.5px;
+      color: rgba(255, 255, 255, 0.72);
+      margin-bottom: 6px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .room-box input {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      outline: none;
+      -webkit-user-select: text;
+      user-select: text;
+    }
+
+    .mode-btns {
+      width: 100%;
+      max-width: 330px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .btn-mode {
+      width: 100%;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 18px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-align: left;
+      cursor: pointer;
+      color: #fff;
+      transition: transform 0.12s ease, filter 0.12s ease;
+    }
+
+    .btn-mode:active {
+      transform: scale(0.97);
+      filter: brightness(1.08);
+    }
+
+    .btn-tank {
+      background: linear-gradient(135deg, #0096c7, #023e8a);
+      box-shadow: 0 8px 24px rgba(0, 150, 199, 0.35);
+    }
+
+    .btn-feeder {
+      background: linear-gradient(135deg, #f77f00, #d62828);
+      box-shadow: 0 8px 24px rgba(247, 127, 0, 0.35);
+    }
+
+    .btn-art {
+      width: 52px;
+      height: 52px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-text strong {
+      display: block;
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .btn-text span {
+      display: block;
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, 0.86);
+      line-height: 1.35;
+    }
+
+    /* Aquarium Canvas */
+    #tank-view {
+      position: fixed;
+      inset: 0;
+      display: none;
+    }
+
+    #aquarium {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Feeder View */
+    #feeder-view {
+      position: fixed;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 35%, #2d1e40 0%, #130c1f 75%);
+      overflow: hidden;
+    }
+
+    .jar-wrap {
+      position: relative;
+      width: 220px;
+      height: 280px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s ease-out;
+    }
+
+    .jar-svg {
+      width: 205px;
+      height: 260px;
+      filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.5));
+    }
+
+    .feeder-hint {
+      margin-top: 20px;
+      text-align: center;
+      padding: 0 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .feeder-hint h2 {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .feeder-hint p {
+      font-size: 13.5px;
+      color: rgba(255, 255, 255, 0.74);
+      line-height: 1.4;
+      max-width: 300px;
+    }
+
+    .pour-btn {
+      margin-top: 22px;
+      background: linear-gradient(135deg, #ffb703, #fb8500);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #1f1100;
+      font-size: 16px;
+      font-weight: 800;
+      padding: 13px 26px;
+      border-radius: 999px;
+      box-shadow: 0 8px 22px rgba(251, 133, 0, 0.42);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pour-btn:active {
+      transform: scale(0.94);
+    }
+
+    .pellet-fly {
+      position: fixed;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 25;
+      box-shadow: inset -2px -2px 4px rgba(0,0,0,0.25);
+    }
+
+    /* Compact HUD */
+    #hud {
+      position: fixed;
+      top: max(12px, env(safe-area-inset-top));
+      left: 12px;
+      right: 12px;
+      z-index: 20;
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .hud-pill {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0, 18, 32, 0.52);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ffb703;
+      box-shadow: 0 0 8px #ffb703;
+    }
+
+    .dot.online {
+      background: #2ec4b6;
+      box-shadow: 0 0 8px #2ec4b6;
+    }
+
+    .hud-btn {
+      pointer-events: auto;
+      background: rgba(0, 18, 32, 0.56);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #fff;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .hud-btn:active {
+      transform: scale(0.95);
+    }
+
+    #toast {
+      position: fixed;
+      bottom: max(22px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: rgba(0, 0, 0, 0.76);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(8px);
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 40;
+      transition: transform 0.28s ease;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    #toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Lobby -->
+  <div id="lobby">
+    <!-- Custom Hand-Drawn SVG Hero Aquarium Bowl Illustration -->
+    <svg class="hero-illustration" viewBox="0 0 180 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="bowlWater" cx="50%" cy="35%" r="60%">
+          <stop offset="0%" stop-color="#48cae4" stop-opacity="0.85"/>
+          <stop offset="65%" stop-color="#0077b6" stop-opacity="0.92"/>
+          <stop offset="100%" stop-color="#023e8a" stop-opacity="0.98"/>
+        </radialGradient>
+        <linearGradient id="glassRim" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#caf0f8" stop-opacity="0.8"/>
+          <stop offset="50%" stop-color="#ffffff" stop-opacity="0.95"/>
+          <stop offset="100%" stop-color="#90e0ef" stop-opacity="0.8"/>
+        </linearGradient>
+      </defs>
+      <!-- Bowl Back Rim -->
+      <ellipse cx="90" cy="30" rx="44" ry="9" fill="#03045e" stroke="url(#glassRim)" stroke-width="3"/>
+      <!-- Bowl Body -->
+      <path d="M46 30 C24 52, 22 108, 56 136 C68 145, 112 145, 124 136 C158 108, 156 52, 134 30 Z" fill="url(#bowlWater)" stroke="#ade8f4" stroke-width="3.5"/>
+      <!-- Water Surface -->
+      <ellipse cx="90" cy="48" rx="52" ry="8" fill="#90e0ef" fill-opacity="0.45"/>
+      <!-- Sand Bottom -->
+      <path d="M48 126 Q90 118 132 126 C125 138, 110 142, 90 142 C70 142, 55 138, 48 126 Z" fill="#e9c46a"/>
+      <!-- Seaweed inside bowl -->
+      <path d="M62 126 Q54 108 64 92 Q70 80 62 70" stroke="#2ec4b6" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="M118 126 Q126 110 116 95 Q110 84 118 76" stroke="#2a9d8f" stroke-width="4" stroke-linecap="round"/>
+      <!-- Illustrated Clownfish -->
+      <g transform="translate(86, 86)">
+        <path d="M-16 0 L-28 -10 Q-23 0 -28 10 Z" fill="#ffb703"/>
+        <ellipse cx="0" cy="0" rx="18" ry="11" fill="#ff6b35"/>
+        <path d="M-3 -10.5 C-1 -4, -1 4, -3 10.5 L2 10.5 C4 4, 4 -4, 2 -10.5 Z" fill="#ffffff"/>
+        <circle cx="9" cy="-2.5" r="2.6" fill="#ffffff"/>
+        <circle cx="10" cy="-2.5" r="1.3" fill="#081c2b"/>
+      </g>
+      <!-- Rising Love Heart Bubble -->
+      <path d="M90 22 C90 18, 84 15, 81 19 C78 23, 84 28, 90 33 C96 28, 102 23, 99 19 C96 15, 90 18, 90 22 Z" fill="#ff4d6d"/>
+      <!-- Bubbles -->
+      <circle cx="108" cy="64" r="3" stroke="#ffffff" stroke-opacity="0.7" stroke-width="1.5"/>
+      <circle cx="114" cy="54" r="2" stroke="#ffffff" stroke-opacity="0.7" stroke-width="1.3"/>
+      <!-- Glass Highlight -->
+      <path d="M44 52 C36 74, 38 98, 52 118" stroke="#ffffff" stroke-opacity="0.45" stroke-width="4" stroke-linecap="round"/>
+      <!-- Base Stand -->
+      <path d="M62 141 L118 141 L124 150 L56 150 Z" fill="#0077b6" stroke="#90e0ef" stroke-width="2"/>
+    </svg>
+
+    <h1>Bể Cá Tình Yêu</h1>
+    <p class="sub">Hai điện thoại dùng chung 1 mã phòng. Một máy làm bể cá, máy kia nghiêng xuống để đổ thức ăn.</p>
+
+    <div class="room-box">
+      <label for="room-input">Mã phòng chung</label>
+      <input id="room-input" type="text" value="BECATINHYEU" maxlength="20" autocomplete="off" />
+    </div>
+
+    <div class="mode-btns">
+      <button class="btn-mode btn-tank" id="btn-start-tank">
+        <div class="btn-art">
+          <!-- Custom SVG Aquarium Tank Illustration -->
+          <svg width="50" height="50" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="6" y="12" width="52" height="40" rx="8" fill="#03045e" stroke="#90e0ef" stroke-width="2.5"/>
+            <rect x="9" y="19" width="46" height="30" rx="5" fill="#0077b6"/>
+            <path d="M9 42 Q32 38 55 42 L55 46 Q55 49 52 49 L12 49 Q9 49 9 46 Z" fill="#e9c46a"/>
+            <path d="M18 42 Q15 34 19 27" stroke="#2ec4b6" stroke-width="2.8" stroke-linecap="round"/>
+            <path d="M46 42 Q49 35 45 29" stroke="#2a9d8f" stroke-width="2.5" stroke-linecap="round"/>
+            <!-- Fish -->
+            <path d="M24 31 L17 26 L19 31 L17 36 Z" fill="#ffd166"/>
+            <ellipse cx="33" cy="31" rx="10" ry="6" fill="#ff6b35"/>
+            <rect x="31" y="25.5" width="3" height="11" fill="#ffffff"/>
+            <circle cx="38" cy="29.5" r="1.4" fill="#081c2b"/>
+            <circle cx="43" cy="23" r="1.8" stroke="#caf0f8" stroke-width="1.2"/>
+          </svg>
+        </div>
+        <div class="btn-text">
+          <strong>Mở Bể Cá</strong>
+          <span>Đặt máy này làm bể cá nhận thức ăn</span>
+        </div>
+      </button>
+
+      <button class="btn-mode btn-feeder" id="btn-start-feeder">
+        <div class="btn-art">
+          <!-- Custom SVG Fish Food Jar Illustration -->
+          <svg width="50" height="50" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="19" y="7" width="26" height="8" rx="3" fill="#ffd166" stroke="#ffffff" stroke-width="1.5"/>
+            <rect x="22" y="15" width="20" height="4" fill="#f4a261"/>
+            <rect x="14" y="19" width="36" height="38" rx="9" fill="#fff3e0" fill-opacity="0.25" stroke="#ffffff" stroke-width="2.2"/>
+            <path d="M16 38 Q32 34 48 38 L48 50 Q48 55 43 55 L21 55 Q16 55 16 50 Z" fill="#e76f51"/>
+            <circle cx="24" cy="44" r="2.5" fill="#ffd166"/>
+            <circle cx="32" cy="48" r="2.8" fill="#ffb703"/>
+            <circle cx="40" cy="43" r="2.4" fill="#ffd166"/>
+            <rect x="19" y="26" width="26" height="11" rx="3" fill="#ffffff" fill-opacity="0.9"/>
+            <ellipse cx="32" cy="31.5" rx="6" ry="3.2" fill="#ff6b35"/>
+            <path d="M25 31.5 L21 29 L21 34 Z" fill="#ff6b35"/>
+          </svg>
+        </div>
+        <div class="btn-text">
+          <strong>Mở Hộp Thức Ăn</strong>
+          <span>Áp lên trên & nghiêng máy để đổ thức ăn</span>
+        </div>
+      </button>
+    </div>
+  </div>
+
+  <!-- HUD -->
+  <div id="hud">
+    <div class="hud-pill">
+      <span class="dot" id="conn-dot"></span>
+      <span id="hud-stats">Cấp 1 • 0 hạt</span>
+    </div>
+    <button class="hud-btn" id="btn-switch-mode"></button>
+  </div>
+
+  <!-- Aquarium View -->
+  <div id="tank-view">
+    <canvas id="aquarium"></canvas>
+  </div>
+
+  <!-- Feeder View -->
+  <div id="feeder-view">
+    <div class="jar-wrap" id="jar-wrap">
+      <svg class="jar-svg" viewBox="0 0 210 270" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="jarGlass" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.32"/>
+            <stop offset="100%" stop-color="#ffd166" stop-opacity="0.12"/>
+          </linearGradient>
+          <linearGradient id="lidGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ff8c69"/>
+            <stop offset="100%" stop-color="#e64833"/>
+          </linearGradient>
+        </defs>
+        <!-- Cap / Lid -->
+        <rect x="48" y="14" width="114" height="34" rx="11" fill="url(#lidGrad)" stroke="#ffb4a2" stroke-width="2"/>
+        <!-- Cap ridges -->
+        <line x1="68" y1="20" x2="68" y2="42" stroke="#b52b18" stroke-width="3" stroke-linecap="round"/>
+        <line x1="86" y1="20" x2="86" y2="42" stroke="#b52b18" stroke-width="3" stroke-linecap="round"/>
+        <line x1="105" y1="20" x2="105" y2="42" stroke="#b52b18" stroke-width="3" stroke-linecap="round"/>
+        <line x1="124" y1="20" x2="124" y2="42" stroke="#b52b18" stroke-width="3" stroke-linecap="round"/>
+        <line x1="142" y1="20" x2="142" y2="42" stroke="#b52b18" stroke-width="3" stroke-linecap="round"/>
+        <!-- Neck -->
+        <rect x="58" y="48" width="94" height="16" fill="#c93b27"/>
+        <!-- Bottle Body -->
+        <rect x="28" y="64" width="154" height="186" rx="34" fill="url(#jarGlass)" stroke="#ffffff" stroke-opacity="0.5" stroke-width="4"/>
+        <!-- Pellets Pile Inside -->
+        <path d="M35 148 Q105 130 175 148 L175 216 Q175 242 149 242 L61 242 Q35 242 35 216 Z" fill="#d97724"/>
+        <circle cx="66" cy="166" r="9" fill="#f59e0b"/>
+        <circle cx="96" cy="180" r="10" fill="#b45309"/>
+        <circle cx="134" cy="168" r="9" fill="#fbbf24"/>
+        <circle cx="78" cy="206" r="10" fill="#92400e"/>
+        <circle cx="116" cy="214" r="9" fill="#f59e0b"/>
+        <circle cx="148" cy="200" r="8" fill="#b45309"/>
+        <circle cx="56" cy="224" r="8" fill="#fbbf24"/>
+        <circle cx="136" cy="228" r="8" fill="#92400e"/>
+        <!-- Illustrated Label -->
+        <rect x="42" y="92" width="126" height="72" rx="14" fill="#fff8f0" stroke="#ff7b54" stroke-width="3"/>
+        <!-- Fish drawing on label -->
+        <g transform="translate(105, 118)">
+          <path d="M-18 0 L-30 -10 Q-25 0 -30 10 Z" fill="#ffb703"/>
+          <ellipse cx="0" cy="0" rx="20" ry="11" fill="#ff6b35"/>
+          <rect x="-3" y="-10.5" width="5" height="21" fill="#ffffff"/>
+          <circle cx="10" cy="-2.5" r="2.6" fill="#081c2b"/>
+        </g>
+        <text x="105" y="150" text-anchor="middle" fill="#b5381c" font-size="12" font-weight="800" font-family="sans-serif" letter-spacing="0.5">THỨC ĂN CÁ</text>
+        <!-- Glass Reflection -->
+        <path d="M46 86 L46 210" stroke="#ffffff" stroke-opacity="0.4" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="46" cy="224" r="3" fill="#ffffff" fill-opacity="0.4"/>
+      </svg>
+    </div>
+
+    <div class="feeder-hint">
+      <h2 id="feeder-status">Nghiêng điện thoại để đổ!</h2>
+      <p>Áp máy lên phía trên bể cá và dốc đầu máy xuống, hoặc bấm giữ nút bên dưới để rắc thức ăn.</p>
+      <button class="pour-btn" id="btn-manual-pour">
+        <!-- Custom SVG Falling Pellets Drawing -->
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="12" cy="5" r="3" fill="#7c2d12"/>
+          <circle cx="7" cy="12" r="2.8" fill="#9a3412"/>
+          <circle cx="17" cy="13" r="2.8" fill="#9a3412"/>
+          <circle cx="12" cy="19" r="3.2" fill="#7c2d12"/>
+        </svg>
+        <span>Rắc thức ăn ngay</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, push, onChildAdded, onValue, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyByYE7Skvk_7w5-al0PPuhqaGJf9oXJyTI",
+      authDomain: "be-ca-tinh-yeu.firebaseapp.com",
+      databaseURL: "https://be-ca-tinh-yeu-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "be-ca-tinh-yeu",
+      storageBucket: "be-ca-tinh-yeu.firebasestorage.app",
+      messagingSenderId: "536060558936",
+      appId: "1:536060558936:web:750cc842a4692e458f942d"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    // Inline SVG snippets for HUD switch button (no emojis)
+    const svgMiniJar = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="7" y="2" width="10" height="4" rx="1.5" fill="#ffd166"/><rect x="5" y="6" width="14" height="16" rx="4" fill="#ff7b54" stroke="#fff" stroke-width="1.5"/><circle cx="10" cy="16" r="1.5" fill="#ffd166"/><circle cx="14" cy="17" r="1.5" fill="#ffd166"/></svg>`;
+    const svgMiniFish = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M6 12 L2 8 L3 12 L2 16 Z" fill="#ffd166"/><ellipse cx="13" cy="12" rx="8" ry="5" fill="#ff6b35"/><circle cx="17" cy="10.8" r="1.2" fill="#081c2b"/></svg>`;
+
+    // State
+    let currentMode = null;
+    let roomId = "BECATINHYEU";
+    let totalFed = 0;
+    let level = 1;
+    let unsubFeeds = null;
+    let unsubStats = null;
+    let audioCtx = null;
+
+    const lobby = document.getElementById("lobby");
+    const tankView = document.getElementById("tank-view");
+    const feederView = document.getElementById("feeder-view");
+    const hud = document.getElementById("hud");
+    const hudStats = document.getElementById("hud-stats");
+    const connDot = document.getElementById("conn-dot");
+    const btnSwitch = document.getElementById("btn-switch-mode");
+    const roomInput = document.getElementById("room-input");
+    const jarWrap = document.getElementById("jar-wrap");
+    const feederStatus = document.getElementById("feeder-status");
+    const toastEl = document.getElementById("toast");
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastEl._t);
+      toastEl._t = setTimeout(() => toastEl.classList.remove("show"), 2200);
+    }
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+
+    function playPlop(freq = 420) {
+      if (!audioCtx) return;
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.6, audioCtx.currentTime + 0.08);
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.1);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.11);
+      } catch (e) {}
+    }
+
+    function playEatSound() {
+      if (!audioCtx) return;
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(580, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.09);
+        gain.gain.setValueAtTime(0.07, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.12);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.13);
+      } catch (e) {}
+    }
+
+    const connectedRef = ref(db, ".info/connected");
+    onValue(connectedRef, (snap) => {
+      if (snap.val() === true) {
+        connDot.classList.add("online");
+      } else {
+        connDot.classList.remove("online");
+      }
+    });
+
+    function sanitizeRoom(str) {
+      const cleaned = (str || "BECATINHYEU").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+      return cleaned || "BECATINHYEU";
+    }
+
+    function connectRoom(mode) {
+      initAudio();
+      roomId = sanitizeRoom(roomInput.value);
+      roomInput.value = roomId;
+      currentMode = mode;
+
+      lobby.style.display = "none";
+      hud.style.display = "flex";
+
+      if (unsubFeeds) { unsubFeeds(); unsubFeeds = null; }
+      if (unsubStats) { unsubStats(); unsubStats = null; }
+
+      const statsRef = ref(db, `rooms/${roomId}/stats`);
+      unsubStats = onValue(statsRef, (snap) => {
+        const val = snap.val() || { totalFed: 0 };
+        totalFed = val.totalFed || 0;
+        level = Math.floor(totalFed / 15) + 1;
+        hudStats.textContent = `Cấp ${level} • ${totalFed} hạt`;
+        if (currentMode === "tank") {
+          syncFishCount(level);
+        }
+      });
+
+      if (mode === "tank") {
+        tankView.style.display = "block";
+        feederView.style.display = "none";
+        btnSwitch.innerHTML = `${svgMiniJar}<span>Hộp thức ăn</span>`;
+        resizeCanvas();
+        startTankLoop();
+
+        const joinTime = Date.now();
+        const feedsRef = ref(db, `rooms/${roomId}/feeds`);
+        unsubFeeds = onChildAdded(feedsRef, (snap) => {
+          const data = snap.val();
+          if (!data || !data.time) return;
+          if (data.time < joinTime - 3000) return;
+          spawnPellet(data.x ?? 0.5, data.color || "#ffb703");
+        });
+        showToast(`Đã mở Bể Cá phòng ${roomId}`);
+      } else {
+        tankView.style.display = "none";
+        feederView.style.display = "flex";
+        btnSwitch.innerHTML = `${svgMiniFish}<span>Bể cá</span>`;
+        stopTankLoop();
+        enableTiltSensor();
+        showToast(`Đã kết nối Hộp Thức Ăn phòng ${roomId}`);
+      }
+    }
+
+    document.getElementById("btn-start-tank").addEventListener("click", () => connectRoom("tank"));
+    document.getElementById("btn-start-feeder").addEventListener("click", async () => {
+      if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+        try {
+          await DeviceOrientationEvent.requestPermission();
+        } catch (e) {}
+      }
+      connectRoom("feeder");
+    });
+
+    btnSwitch.addEventListener("click", async () => {
+      if (currentMode === "tank") {
+        if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+          try {
+            await DeviceOrientationEvent.requestPermission();
+          } catch (e) {}
+        }
+        connectRoom("feeder");
+      } else {
+        connectRoom("tank");
+      }
+    });
+
+    // ==================== FEEDER LOGIC ====================
+    let lastPourTime = 0;
+    let sensorListening = false;
+    let holdPourInterval = null;
+    const pelletColors = ["#ffb703", "#fb8500", "#f4a261", "#e9c46a", "#ff9f1c"];
+
+    function sendFoodPellet(normX = null) {
+      const now = Date.now();
+      if (now - lastPourTime < 180) return;
+      lastPourTime = now;
+
+      const x = normX !== null ? normX : (0.18 + Math.random() * 0.64);
+      const color = pelletColors[Math.floor(Math.random() * pelletColors.length)];
+
+      const feedsRef = ref(db, `rooms/${roomId}/feeds`);
+      push(feedsRef, { x, color, time: now });
+
+      const statsRef = ref(db, `rooms/${roomId}/stats/totalFed`);
+      runTransaction(statsRef, (curr) => (curr || 0) + 1);
+
+      playPlop(340 + Math.random() * 140);
+      spawnFeederVisualPellet(color);
+      if (navigator.vibrate) navigator.vibrate(12);
+    }
+
+    function spawnFeederVisualPellet(color) {
+      const el = document.createElement("div");
+      el.className = "pellet-fly";
+      el.style.background = color;
+      const startX = window.innerWidth / 2 + (Math.random() - 0.5) * 60;
+      const startY = window.innerHeight * 0.42;
+      el.style.left = startX + "px";
+      el.style.top = startY + "px";
+      document.body.appendChild(el);
+
+      const anim = el.animate([
+        { transform: "translate(0, 0) scale(1)", opacity: 1 },
+        { transform: `translate(${(Math.random() - 0.5) * 70}px, ${window.innerHeight * 0.6}px) scale(0.7)`, opacity: 0.2 }
+      ], { duration: 550, easing: "ease-in" });
+
+      anim.onfinish = () => el.remove();
+    }
+
+    function handleOrientation(e) {
+      if (currentMode !== "feeder") return;
+      const beta = e.beta;
+      const gamma = e.gamma;
+      if (beta === null || gamma === null) return;
+
+      const clampedGamma = Math.max(-75, Math.min(75, gamma));
+      const extraTilt = beta < 15 ? (15 - beta) * 1.4 : 0;
+      const rot = Math.max(-145, Math.min(145, clampedGamma * 1.5 + (gamma >= 0 ? extraTilt : -extraTilt)));
+      jarWrap.style.transform = `rotate(${rot}deg)`;
+
+      const isPouring = (beta < 18 && beta > -160) || Math.abs(gamma) > 42;
+      if (isPouring) {
+        feederStatus.textContent = "Đang đổ thức ăn sang bể cá...";
+        const mappedX = Math.max(0.12, Math.min(0.88, 0.5 + (gamma / 90) * 0.45));
+        sendFoodPellet(mappedX);
+      } else {
+        feederStatus.textContent = "Nghiêng điện thoại để đổ!";
+      }
+    }
+
+    function enableTiltSensor() {
+      if (!sensorListening) {
+        window.addEventListener("deviceorientation", handleOrientation, true);
+        sensorListening = true;
+      }
+    }
+
+    const manualBtn = document.getElementById("btn-manual-pour");
+    function startManualPour(e) {
+      e.preventDefault();
+      initAudio();
+      jarWrap.style.transform = "rotate(125deg)";
+      feederStatus.textContent = "Đang rắc thức ăn...";
+      sendFoodPellet();
+      clearInterval(holdPourInterval);
+      holdPourInterval = setInterval(() => sendFoodPellet(), 210);
+    }
+    function stopManualPour() {
+      clearInterval(holdPourInterval);
+      jarWrap.style.transform = "rotate(0deg)";
+      feederStatus.textContent = "Nghiêng điện thoại để đổ!";
+    }
+
+    manualBtn.addEventListener("pointerdown", startManualPour);
+    window.addEventListener("pointerup", stopManualPour);
+    window.addEventListener("pointercancel", stopManualPour);
+
+    // ==================== AQUARIUM CANVAS ====================
+    const canvas = document.getElementById("aquarium");
+    const ctx = canvas.getContext("2d");
+    let W = window.innerWidth;
+    let H = window.innerHeight;
+    let rafId = null;
+
+    const pellets = [];
+    const bubbles = [];
+    const ripples = [];
+    const hearts = [];
+    const seaweeds = [];
+    const corals = [];
+    const pebbles = [];
+    const fishList = [];
+
+    const fishTemplates = [
+      { body: "#ff6b35", fin: "#ffd166", stripe: "#ffffff", size: 23 },
+      { body: "#1d84e5", fin: "#ffdd00", stripe: "#0b2545", size: 25 },
+      { body: "#ff9f1c", fin: "#ffbf69", stripe: "#ffffff", size: 21 },
+      { body: "#ff4d6d", fin: "#ffb3c1", stripe: "#fff0f3", size: 22 },
+      { body: "#2ec4b6", fin: "#cbf3f0", stripe: "#011627", size: 24 },
+      { body: "#9b5de5", fin: "#f15bb5", stripe: "#fee440", size: 26 },
+      { body: "#f72585", fin: "#4cc9f0", stripe: "#ffffff", size: 27 },
+      { body: "#ffd166", fin: "#ef476f", stripe: "#073b4c", size: 29 }
+    ];
+
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = window.innerWidth;
+      H = window.innerHeight;
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      initScenery();
+    }
+
+    window.addEventListener("resize", () => {
+      if (currentMode === "tank") resizeCanvas();
+    });
+
+    function initScenery() {
+      seaweeds.length = 0;
+      const swCount = Math.max(8, Math.floor(W / 48));
+      for (let i = 0; i < swCount; i++) {
+        seaweeds.push({
+          x: (i + 0.5) * (W / swCount) + (Math.random() - 0.5) * 18,
+          h: 80 + Math.random() * 105,
+          phase: Math.random() * Math.PI * 2,
+          color: i % 2 === 0 ? "#1b7a5c" : "#249c74",
+          width: 7 + Math.random() * 5
+        });
+      }
+
+      corals.length = 0;
+      const coralColors = ["#ff5d8f", "#ff9770", "#c77dff", "#ff70a6"];
+      const coralCount = Math.max(3, Math.floor(W / 120));
+      for (let i = 0; i < coralCount; i++) {
+        corals.push({
+          x: (i + 0.5) * (W / coralCount) + (Math.random() - 0.5) * 30,
+          scale: 0.75 + Math.random() * 0.45,
+          color: coralColors[i % coralColors.length]
+        });
+      }
+
+      pebbles.length = 0;
+      const pebbleColors = ["#8d99ae", "#6c757d", "#adb5bd", "#bc6c25", "#dda15e"];
+      const pebbleCount = Math.max(10, Math.floor(W / 32));
+      for (let i = 0; i < pebbleCount; i++) {
+        pebbles.push({
+          x: Math.random() * W,
+          y: H - 16 - Math.random() * 26,
+          rx: 6 + Math.random() * 10,
+          ry: 4 + Math.random() * 5,
+          color: pebbleColors[i % pebbleColors.length]
+        });
+      }
+    }
+
+    function createFish(idx) {
+      const tpl = fishTemplates[idx % fishTemplates.length];
+      return {
+        x: 60 + Math.random() * Math.max(100, W - 120),
+        y: 120 + Math.random() * Math.max(120, H - 240),
+        vx: (Math.random() < 0.5 ? -1 : 1) * (0.9 + Math.random() * 0.8),
+        vy: (Math.random() - 0.5) * 0.4,
+        tailPhase: Math.random() * Math.PI * 2,
+        ...tpl
+      };
+    }
+
+    function syncFishCount(lvl) {
+      const desired = Math.min(8, 2 + lvl);
+      while (fishList.length < desired) {
+        fishList.push(createFish(fishList.length));
+      }
+    }
+
+    syncFishCount(1);
+
+    function spawnPellet(normX, color) {
+      const x = Math.max(24, Math.min(W - 24, normX * W));
+      pellets.push({
+        x,
+        y: 36,
+        vy: 1.4 + Math.random() * 0.6,
+        vx: (Math.random() - 0.5) * 0.5,
+        r: 4.5 + Math.random() * 1.8,
+        color,
+        eaten: false
+      });
+      ripples.push({ x, y: 42, r: 4, maxR: 34, alpha: 0.8 });
+      playPlop(440 + Math.random() * 120);
+    }
+
+    canvas.addEventListener("pointerdown", (e) => {
+      initAudio();
+      const rect = canvas.getBoundingClientRect();
+      const tx = e.clientX - rect.left;
+      const ty = e.clientY - rect.top;
+      ripples.push({ x: tx, y: ty, r: 6, maxR: 55, alpha: 0.75 });
+      playPlop(520);
+      fishList.forEach(f => {
+        const dx = f.x - tx;
+        const dy = f.y - ty;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 140 && dist > 1) {
+          f.vx = (dx / dist) * 3.4;
+          f.vy = (dy / dist) * 2.2;
+        }
+      });
+    });
+
+    function drawCoral(c) {
+      ctx.save();
+      ctx.translate(c.x, H - 44);
+      ctx.scale(c.scale, c.scale);
+      ctx.strokeStyle = c.color;
+      ctx.lineCap = "round";
+
+      // Main trunk
+      ctx.lineWidth = 9;
+      ctx.beginPath();
+      ctx.moveTo(0, 6);
+      ctx.quadraticCurveTo(-4, -22, 0, -48);
+      ctx.stroke();
+
+      // Left branch
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      ctx.moveTo(-2, -18);
+      ctx.quadraticCurveTo(-22, -24, -24, -44);
+      ctx.stroke();
+
+      // Right branch
+      ctx.beginPath();
+      ctx.moveTo(2, -24);
+      ctx.quadraticCurveTo(22, -30, 24, -48);
+      ctx.stroke();
+
+      // Tips
+      ctx.fillStyle = "#ffe5ec";
+      ctx.beginPath();
+      ctx.arc(0, -49, 3, 0, Math.PI * 2);
+      ctx.arc(-24, -45, 2.5, 0, Math.PI * 2);
+      ctx.arc(24, -49, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawVectorHeart(x, y, size, alpha) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.globalAlpha = Math.max(0, alpha);
+      ctx.fillStyle = "#ff4d6d";
+      ctx.beginPath();
+      const s = size;
+      ctx.moveTo(0, s * 0.35);
+      ctx.bezierCurveTo(-s * 0.5, -s * 0.25, -s, s * 0.15, 0, s);
+      ctx.bezierCurveTo(s, s * 0.15, s * 0.5, -s * 0.25, 0, s * 0.35);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawFish(f, t) {
+      ctx.save();
+      ctx.translate(f.x, f.y);
+      const facing = f.vx >= 0 ? 1 : -1;
+      ctx.scale(facing, 1);
+
+      const wag = Math.sin(t * 0.012 + f.tailPhase) * 0.26;
+      const s = f.size;
+
+      // Tail fin
+      ctx.save();
+      ctx.translate(-s * 0.85, 0);
+      ctx.rotate(wag);
+      ctx.fillStyle = f.fin;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(-s * 0.78, -s * 0.58);
+      ctx.quadraticCurveTo(-s * 0.5, 0, -s * 0.78, s * 0.58);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      // Dorsal (top) fin
+      ctx.fillStyle = f.fin;
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.25, -s * 0.45);
+      ctx.quadraticCurveTo(s * 0.08, -s * 0.98, s * 0.45, -s * 0.35);
+      ctx.closePath();
+      ctx.fill();
+
+      // Belly fin
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.1, s * 0.45);
+      ctx.quadraticCurveTo(s * 0.05, s * 0.82, s * 0.25, s * 0.42);
+      ctx.closePath();
+      ctx.fill();
+
+      // Body
+      ctx.fillStyle = f.body;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, s, s * 0.58, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Decorative Stripe
+      ctx.fillStyle = f.stripe;
+      ctx.globalAlpha = 0.82;
+      ctx.beginPath();
+      ctx.ellipse(-s * 0.14, 0, s * 0.17, s * 0.54, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+
+      // Gill curve
+      ctx.strokeStyle = "rgba(0,0,0,0.22)";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(s * 0.28, 0, s * 0.34, -0.55, 0.55);
+      ctx.stroke();
+
+      // Side pectoral fin
+      ctx.fillStyle = f.fin;
+      ctx.globalAlpha = 0.85;
+      ctx.beginPath();
+      ctx.ellipse(s * 0.08, s * 0.16, s * 0.26, s * 0.14, 0.35, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+
+      // Eye
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(s * 0.54, -s * 0.14, s * 0.19, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#081c2b";
+      ctx.beginPath();
+      ctx.arc(s * 0.59, -s * 0.14, s * 0.095, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Eye sparkle dot
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(s * 0.62, -s * 0.18, s * 0.035, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function loop(t) {
+      // Water gradient
+      const grad = ctx.createLinearGradient(0, 0, 0, H);
+      grad.addColorStop(0, "#0b6991");
+      grad.addColorStop(0.45, "#063b5e");
+      grad.addColorStop(1, "#031b2e");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Sunbeams
+      ctx.save();
+      for (let i = 0; i < 4; i++) {
+        const bx = W * (0.15 + i * 0.24) + Math.sin(t * 0.0006 + i) * 28;
+        const beamGrad = ctx.createLinearGradient(bx, 0, bx + 40, H * 0.78);
+        beamGrad.addColorStop(0, "rgba(180, 245, 255, 0.13)");
+        beamGrad.addColorStop(1, "rgba(180, 245, 255, 0)");
+        ctx.fillStyle = beamGrad;
+        ctx.beginPath();
+        ctx.moveTo(bx - 25, 0);
+        ctx.lineTo(bx + 35, 0);
+        ctx.lineTo(bx + 115, H * 0.8);
+        ctx.lineTo(bx - 55, H * 0.8);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // Water surface wave
+      ctx.fillStyle = "rgba(160, 235, 255, 0.18)";
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      for (let x = 0; x <= W; x += 20) {
+        const y = 36 + Math.sin(x * 0.025 + t * 0.0025) * 4;
+        ctx.lineTo(x, y);
+      }
+      ctx.lineTo(W, 0);
+      ctx.closePath();
+      ctx.fill();
+
+      // Corals behind sand
+      corals.forEach(drawCoral);
+
+      // Sand floor
+      const sandY = H - 56;
+      const sandGrad = ctx.createLinearGradient(0, sandY, 0, H);
+      sandGrad.addColorStop(0, "#d4a373");
+      sandGrad.addColorStop(1, "#9c6644");
+      ctx.fillStyle = sandGrad;
+      ctx.beginPath();
+      ctx.moveTo(0, sandY + 12);
+      for (let x = 0; x <= W; x += 40) {
+        ctx.lineTo(x, sandY + Math.sin(x * 0.015) * 8);
+      }
+      ctx.lineTo(W, H);
+      ctx.lineTo(0, H);
+      ctx.closePath();
+      ctx.fill();
+
+      // Drawn Pebbles on Sand
+      pebbles.forEach(pb => {
+        ctx.fillStyle = pb.color;
+        ctx.beginPath();
+        ctx.ellipse(pb.x, pb.y, pb.rx, pb.ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Seaweed
+      seaweeds.forEach(s => {
+        ctx.strokeStyle = s.color;
+        ctx.lineWidth = s.width;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(s.x, H - 40);
+        const sway = Math.sin(t * 0.002 + s.phase) * 18;
+        ctx.quadraticCurveTo(s.x + sway * 0.6, H - 40 - s.h * 0.5, s.x + sway, H - 40 - s.h);
+        ctx.stroke();
+      });
+
+      // Ambient bubbles
+      if (Math.random() < 0.07) {
+        bubbles.push({
+          x: Math.random() * W,
+          y: H - 50,
+          r: 2 + Math.random() * 4,
+          vy: 0.7 + Math.random() * 1.1
+        });
+      }
+      for (let i = bubbles.length - 1; i >= 0; i--) {
+        const b = bubbles[i];
+        b.y -= b.vy;
+        b.x += Math.sin(t * 0.004 + i) * 0.35;
+        ctx.strokeStyle = "rgba(210, 245, 255, 0.45)";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        ctx.stroke();
+        if (b.y < 38) bubbles.splice(i, 1);
+      }
+
+      // Food pellets
+      for (let i = pellets.length - 1; i >= 0; i--) {
+        const p = pellets[i];
+        p.y += p.vy;
+        p.x += p.vx + Math.sin(t * 0.006 + i) * 0.25;
+        p.vy = Math.min(p.vy, 1.35);
+
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "rgba(255,255,255,0.45)";
+        ctx.beginPath();
+        ctx.arc(p.x - p.r * 0.3, p.y - p.r * 0.3, p.r * 0.3, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (p.eaten || p.y > H - 44) {
+          pellets.splice(i, 1);
+        }
+      }
+
+      // Fish AI & Draw
+      fishList.forEach(f => {
+        let nearest = null;
+        let minDist = Infinity;
+        for (const p of pellets) {
+          if (p.eaten) continue;
+          const d = Math.hypot(p.x - f.x, p.y - f.y);
+          if (d < minDist) {
+            minDist = d;
+            nearest = p;
+          }
+        }
+
+        if (nearest) {
+          const dx = nearest.x - f.x;
+          const dy = nearest.y - f.y;
+          const d = Math.hypot(dx, dy) || 1;
+          f.vx += (dx / d) * 0.22;
+          f.vy += (dy / d) * 0.22;
+          const speed = Math.hypot(f.vx, f.vy);
+          if (speed > 3.8) {
+            f.vx = (f.vx / speed) * 3.8;
+            f.vy = (f.vy / speed) * 3.8;
+          }
+          if (d < f.size * 0.9) {
+            nearest.eaten = true;
+            playEatSound();
+            hearts.push({ x: f.x, y: f.y - 16, vy: -1.0, alpha: 1 });
+          }
+        } else {
+          f.vx *= 0.992;
+          f.vy *= 0.985;
+          if (Math.abs(f.vx) < 0.7) f.vx += (f.vx >= 0 ? 0.08 : -0.08);
+          if (Math.random() < 0.015) f.vy += (Math.random() - 0.5) * 0.6;
+        }
+
+        f.x += f.vx;
+        f.y += f.vy;
+
+        const padX = f.size + 14;
+        if (f.x < padX) { f.x = padX; f.vx = Math.abs(f.vx); }
+        if (f.x > W - padX) { f.x = W - padX; f.vx = -Math.abs(f.vx); }
+        if (f.y < 76) { f.y = 76; f.vy = Math.abs(f.vy) * 0.6; }
+        if (f.y > H - 90) { f.y = H - 90; f.vy = -Math.abs(f.vy) * 0.6; }
+
+        drawFish(f, t);
+      });
+
+      // Ripples
+      for (let i = ripples.length - 1; i >= 0; i--) {
+        const rp = ripples[i];
+        rp.r += 1.4;
+        rp.alpha -= 0.024;
+        ctx.strokeStyle = `rgba(200, 245, 255, ${Math.max(0, rp.alpha)})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+        ctx.stroke();
+        if (rp.alpha <= 0 || rp.r >= rp.maxR) ripples.splice(i, 1);
+      }
+
+      // Drawn Vector Hearts when fish eat
+      for (let i = hearts.length - 1; i >= 0; i--) {
+        const h = hearts[i];
+        h.y += h.vy;
+        h.alpha -= 0.018;
+        drawVectorHeart(h.x, h.y, 13, h.alpha);
+        if (h.alpha <= 0) hearts.splice(i, 1);
+      }
+
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function startTankLoop() {
+      stopTankLoop();
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function stopTankLoop() {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    }
+  </script>
+</body>
+</html>
